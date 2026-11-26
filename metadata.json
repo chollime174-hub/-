@@ -1,0 +1,6 @@
+{
+  "name": "단원쏙 5학년 복습 퀴즈",
+  "description": "초등학교 5학년 단원 마무리 개념 복습 퀴즈를 자동으로 생성하고, 틀린 문제는 오답 노트로 자동 정리해 단계별 상세 풀이를 제공하는 학습 앱입니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
