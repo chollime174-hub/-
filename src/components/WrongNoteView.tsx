@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { SUBJECTS } from '../data/curriculum5th';
 import type { QuizQuestion, SubjectId, WrongNoteEntry } from '../types/quiz';
+import { postJson } from '../utils/api';
 import { formatKoreanDate } from '../utils/storage';
 import { DetailedSolutionPanel } from './DetailedSolutionPanel';
 
@@ -89,20 +90,12 @@ export const WrongNoteView: React.FC<WrongNoteViewProps> = ({
     setTwinSubmitted(false);
 
     try {
-      const res = await fetch('/api/quiz/twin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          subjectLabel: note.subjectLabel,
-          unitTitle: note.unitTitle,
-          originalQuestion: note.question,
-        }),
+      const data = await postJson<QuizQuestion>('/api/quiz/twin', {
+        subjectLabel: note.subjectLabel,
+        unitTitle: note.unitTitle,
+        originalQuestion: note.question,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || '쌍둥이 문제를 생성하지 못했습니다.');
-      }
-      setTwinQuestion(data as QuizQuestion);
+      setTwinQuestion(data);
     } catch (err) {
       setTwinError(err instanceof Error ? err.message : '오류가 발생했습니다.');
     } finally {

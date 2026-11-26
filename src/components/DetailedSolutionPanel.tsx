@@ -8,6 +8,7 @@ import {
   Send,
 } from 'lucide-react';
 import type { ClarifyResponse, QuizQuestion } from '../types/quiz';
+import { postJson } from '../utils/api';
 
 interface DetailedSolutionPanelProps {
   subjectLabel: string;
@@ -45,22 +46,14 @@ export const DetailedSolutionPanel: React.FC<DetailedSolutionPanelProps> = ({
     setIsClarifying(true);
     setClarifyError(null);
     try {
-      const res = await fetch('/api/quiz/clarify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          subjectLabel,
-          unitTitle,
-          question,
-          userWrongAnswer,
-          followUpPrompt: trimmed,
-        }),
+      const data = await postJson<ClarifyResponse>('/api/quiz/clarify', {
+        subjectLabel,
+        unitTitle,
+        question,
+        userWrongAnswer,
+        followUpPrompt: trimmed,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || '추가 설명을 가져오지 못했습니다.');
-      }
-      setClarifyResult(data as ClarifyResponse);
+      setClarifyResult(data);
       setFollowUpInput('');
     } catch (err) {
       setClarifyError(err instanceof Error ? err.message : '오류가 발생했습니다.');

@@ -2,12 +2,15 @@ import React, { useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, Check, Clock, Loader2, Play } from 'lucide-react';
 import { CURRICULUM_UNITS, SUBJECTS, SUBJECT_LABEL_MAP } from '../data/curriculum5th';
 import type {
+  CoreConcept,
   DifficultyLevel,
   GeneratedQuiz,
   QuestionFormat,
+  QuizQuestion,
   SemesterId,
   SubjectId,
 } from '../types/quiz';
+import { postJson } from '../utils/api';
 import { formatKoreanDate } from '../utils/storage';
 
 interface QuizSetupViewProps {
@@ -92,25 +95,20 @@ export const QuizSetupView: React.FC<QuizSetupViewProps> = ({
 
     try {
       const subjectLabel = SUBJECT_LABEL_MAP[selectedSubject];
-      const res = await fetch('/api/quiz/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          subjectLabel,
-          semester: useCustomUnit ? selectedSemester : activeUnit?.semester ?? selectedSemester,
-          unitTitle: targetTitle,
-          keyTopics: useCustomUnit ? [] : activeUnit?.keyTopics ?? [],
-          customFocus: customFocus.trim(),
-          questionCount,
-          difficulty,
-          questionFormat,
-        }),
+      const data = await postJson<{
+        quizTitle: string;
+        coreConcepts: CoreConcept[];
+        questions: QuizQuestion[];
+      }>('/api/quiz/generate', {
+        subjectLabel,
+        semester: useCustomUnit ? selectedSemester : activeUnit?.semester ?? selectedSemester,
+        unitTitle: targetTitle,
+        keyTopics: useCustomUnit ? [] : activeUnit?.keyTopics ?? [],
+        customFocus: customFocus.trim(),
+        questionCount,
+        difficulty,
+        questionFormat,
       });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || '퀴즈를 생성하지 못했습니다.');
-      }
 
       const newQuiz: GeneratedQuiz = {
         id: `quiz-${Date.now()}`,
